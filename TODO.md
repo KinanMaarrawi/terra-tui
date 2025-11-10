@@ -8,16 +8,16 @@ ______________________________________________________________________
 
 **Goal:** Create the structure and build environment.
 
-- [ ] Initialize project (`stack new terra-tui simple`)
+- [x] Initialize project (`stack new terra-tui simple`)
 - [ ] Add dependencies: `brick`, `vty`, `optparse-applicative`, `random`, `text`
-- [ ] Create modules:
-  - [ ] `Types`
-  - [ ] `World`
-  - [ ] `Viewport`
-  - [ ] `Render`
-  - [ ] `Input`
-  - [ ] `Main`
-- [ ] Confirm `stack run` compiles empty stub app
+- [x] Create modules:
+  - [x] `Types`
+  - [x] `World`
+  - [x] `Viewport`
+  - [x] `Render`
+  - [x] `Input`
+  - [x] `Main`
+- [x] Confirm `stack run` compiles empty stub app
 
 🧠 *FP Concepts:*\
 Modules, imports/exports, separating pure vs impure code.

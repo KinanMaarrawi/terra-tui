@@ -60,5 +60,5 @@ ______________________________________________________________________
 git clone https://github.com/KinanMaarrawi/terra-tui.git
 cd terra-tui
 stack build
-stack run -- --help
+stack run
 ```
