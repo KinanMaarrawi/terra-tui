@@ -1,0 +1,40 @@
+# Stack build files
+.stack-work/
+.stack-work/*
+
+# Cabal build files
+dist/
+dist-newstyle/
+
+# Executable binaries
+*.exe
+*.out
+*.o
+*.hi
+*.so
+*.a
+*.dyn_o
+*.dyn_hi
+
+# GHC environment files
+.ghc.environment.*
+
+# Temporary / cache files
+*.log
+*.aux
+*.tmp
+*.swp
+*.swo
+
+# OS / Editor stuff
+.DS_Store
+Thumbs.db
+
+# Haskell language server / tooling
+.hie/
+.hie-bios/
+.hie-cache/
+.hls/
+.hlint/
+.hlint.yaml
+
