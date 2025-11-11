@@ -7,7 +7,21 @@ import Types
 -- 1. A hash function which takes the seed, x coord and y coord and turns them into some big Int
 -- 2. A function that takes that int, and generates it into some terrain
 -- That way, we turn the world into a math equation, given the same seed, x and y coord, you will always get the same terrain and vice versa
+-- I'm thinking to actually hash the values by using a poor man's noise function using Sin and Cos or something
 
-terrainAt :: Int -> Terrain
-hash :: Int -> Coord -> Int
+terrainAt :: Double -> Terrain
+terrainAt n
+  | n <  0.20    = Water
+  | n <  0.35    = Sand
+  | n <  0.70    = Grass
+  | n <  0.85    = Forest
+  | otherwise    = Mountain
+
+hash :: Int -> Coord -> Double
+hash seed (Coord x y) = 
+  let
+    fx = fromIntegral (x + seed) * 0.2
+    fy = fromIntegral (y + seed) * 0.2
+  in
+    fromIntegral (round (((sin fx + cos fy) + 2) / 4 * 100)) / 100
 
