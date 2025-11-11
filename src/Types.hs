@@ -15,8 +15,7 @@ data Tile = Tile {
   }
   deriving (Eq, Show)
 
--- Movement commands using pattern matching, if input looks like Coord x y, assign value to x+1, x-1, etc
-moveRight, moveLeft, moveUp, moveDown :: Coord -> Coord
+-- Movement commands using pattern matching, if input looks like Coord x y, assign value to x+1, x-1, etc moveRight, moveLeft, moveUp, moveDown :: Coord -> Coord
 
 moveRight (Coord x y) = Coord (x + 1) y
 moveLeft (Coord x y) = Coord (x - 1) y

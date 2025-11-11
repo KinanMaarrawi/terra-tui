@@ -28,7 +28,7 @@ ______________________________________________________________________
 
 **Goal:** Describe everything in the type system.
 
-- [ ] `Coord` type for `(x, y)`
+- [x] `Coord` type for `(x, y)`
 - [ ] `Terrain` ADT for biome types (`Water`, `Sand`, `Grass`, `Forest`, `Mountain`)
 - [ ] `Tile` record = coordinate + terrain
 - [ ] `AppState` record:
