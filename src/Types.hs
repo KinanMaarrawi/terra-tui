@@ -31,4 +31,14 @@ terrainChar t = case t of
   Forest    -> 'T'
   Mountain  -> '^'
 
-
+-- Defining the AppState, which is a complete description of the program at one point in time. Like a snapshot of the game world
+-- This is the value that Brick will look at repeatedly to draw and modify in response to events
+-- Brick basically, in Haskell function terms is
+-- handleEvent :: AppState -> Event -> AppState
+data AppState = AppState {
+    worldSeed :: Int,
+    playerPos :: Coord,
+    viewSize :: (Int, Int),
+    flashOn :: Bool
+  }
+  deriving (Show, Eq)

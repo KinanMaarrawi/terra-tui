@@ -1,5 +1,63 @@
 module Main (main) where
 
-main :: IO ()
+import Types (AppState(..), Coord(..))
+
+-- Brick is the library for building TUIs, it provides types for widgets, the main application loop and rendering
+import Brick
+import Brick.Main (customMainWithDefaultVty, neverShowCursor)
+import Brick.Types (BrickEvent(..), Widget)
+import Brick.AttrMap (attrMap)
+import Brick.Util (on)
+
+-- Vty is the backend renderer used by Brick, like the graphics engine of it all
+import qualified Graphics.Vty as V
+
+-- Brick identifies widgets by 'types' not strings
+-- This is the type we will use to name widgets in our UI
+-- It helps the library keep track of focus, clicks, input areas etc
+data Name = Name
+  deriving (Eq, Ord, Show)
+
+-- AppEvent represents custom events that our application can recieve
+-- For example we will later use a 'tick' event for flashing the player's current position
+-- Brick delivers these events through a channel we control
+data AppEvent = Tick
+
+-- drawUI is responsible for drawing the current screen of the TUI 
+-- Brick will call this function every time the screen needs to be updated
+-- It recieves the current AppState and must return a list of widgets
+drawUI :: AppState -> [Widget Name]
+drawUI _ =
+  [ str "terra-tui (TUI Mode) running successfully!" ]
+
+-- handleEvent defines how the app reacts to events (kb, m, custom events)
+-- In Brick 2.9 the handler does NOT return the new state.
+-- The state is kept automatically unless you modify it with put.
+handleEvent :: BrickEvent Name AppEvent -> EventM Name AppState ()
+handleEvent _ = pure ()
+
+-- The App structure defines how the entire behavior of the Brick applciation
+app :: App AppState AppEvent Name
+app = App {
+    appDraw         = drawUI,
+    appHandleEvent  = handleEvent,
+    appStartEvent   = pure (),                       -- no startup behaviour
+    appAttrMap      = const (attrMap V.defAttr []),  -- default terminal colors
+    appChooseCursor = neverShowCursor
+  }
+
+main :: IO AppState
 main = do
-  putStrLn "hello world"
+  -- dummy initial AppState
+  let initialState = AppState {
+        worldSeed = 42,
+        playerPos = Coord 0 0,
+        viewSize  = (40, 20),
+        flashOn   = False
+      }
+
+  -- Use Brick's built-in Vty setup (compatible with Vty 6.4)
+  (finalState, _) <- customMainWithDefaultVty Nothing app initialState
+
+  return finalState
+
