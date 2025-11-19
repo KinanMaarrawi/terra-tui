@@ -1,6 +1,7 @@
 module Main (main) where
 
 import Types (AppState(..), Coord(..))
+import Render (renderWorld)
 
 -- Brick is the library for building TUIs, it provides types for widgets, the main application loop and rendering
 import Brick
@@ -27,8 +28,8 @@ data AppEvent = Tick
 -- Brick will call this function every time the screen needs to be updated
 -- It recieves the current AppState and must return a list of widgets
 drawUI :: AppState -> [Widget Name]
-drawUI _ =
-  [ str "terra-tui (TUI Mode) running successfully!" ]
+drawUI st =
+  [ vBox (map str (renderWorld st)) ]
 
 -- handleEvent defines how the app reacts to events (kb, m, custom events)
 -- In Brick 2.9 the handler does NOT return the new state.

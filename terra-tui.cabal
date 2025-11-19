@@ -37,6 +37,7 @@ executable terra-tui
                        -Wmissing-home-modules
                        -Wpartial-fields
                        -Wredundant-constraints
+                       -threaded
 
 source-repository head
   type:     git

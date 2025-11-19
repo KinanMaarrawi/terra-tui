@@ -1,6 +1,7 @@
 module Render where
 
 import Types
+import Viewport
 
 -- Firstly we need to create a function such that when inputted a tile data type, it outputs the corresponding Char
 tileToChar :: Tile -> Char
@@ -36,9 +37,11 @@ renderWorld AppState {
       endX = px + centerX
       endY = py + centerY
 
-      -- 3. Generate a grid of coordinates
-      coordGrid =
-        [ [ Coord x y | x <- [startX .. endX] ]
-        | y <- [startY .. endY]
-        ]
+      -- 3. Use buildViewPort to genreate the viewport
+      tileGrid = buildViewPort seed coords w h
 
+      -- 4. Convert [[Tile]] -> [[Char]]
+      charGrid = map tilesToCharList tileGrid
+
+    in 
+      charGrid
