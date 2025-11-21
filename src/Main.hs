@@ -35,7 +35,22 @@ drawUI st =
 -- In Brick 2.9 the handler does NOT return the new state.
 -- The state is kept automatically unless you modify it with put.
 handleEvent :: BrickEvent Name AppEvent -> EventM Name AppState ()
-handleEvent _ = pure ()
+handleEvent ev =
+  case ev of
+    VtyEvent (V.EvKey key _) -> do 
+      st <- get
+      let pos = playerPos st 
+      let newPos = 
+            case key of
+              V.KUp     -> moveUp pos
+              V.KDown   -> moveDown pos
+              V.KLeft   -> moveLeft pos
+              V.KRight  -> moveRight pos
+              _         -> pos
+
+      put st { playerPos = newPos }
+  
+    _ -> pure ()
 
 -- The App structure defines how the entire behavior of the Brick applciation
 app :: App AppState AppEvent Name
