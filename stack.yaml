@@ -33,7 +33,8 @@ snapshot:
 packages:
 - .
 
-extra-deps: []
+extra-deps:
+  - hsnoise-0.0.3
 
 # - acme-missiles-0.3
 # - git: https://github.com/commercialhaskell/stack.git

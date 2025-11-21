@@ -51,9 +51,9 @@ main :: IO AppState
 main = do
   -- dummy initial AppState
   let initialState = AppState {
-        worldSeed = 42,
+        worldSeed = 10,
         playerPos = Coord 0 0,
-        viewSize  = (40, 20),
+        viewSize  = (100, 50),
         flashOn   = False
       }
 
