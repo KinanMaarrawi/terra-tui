@@ -1,64 +1,118 @@
 # terra-tui
 
-*A procedural map explorer built to learn and showcase Haskell.*
+*A procedural terrain explorer and TUI sandbox, built in Haskell.*
 
-______________________________________________________________________
+---
 
-## About this Project
+## About the Project
 
-`terra-tui` is a minimalist terminal app that lets you explore an infinite, procedurally generated ASCII world.
+`terra-tui` is a fully interactive terminal application that lets you explore an infinite, procedurally generated ASCII world.  
+The map is not stored in memory — every tile is generated deterministically from a seed, meaning the world is the same every time you revisit it with the same seed.
 
-You spawn in the middle of a small grid in the terminal, represented by your character's symbol, and surrounded by 'terrain symbols'.
-You move your character through the arrow keys, and the world is generated around you. The world doesn't exist in memory, its generated as a pure function based on the given seed.
+You play as a simple `@` icon centered in your viewport.  
+As you move with the arrow keys, the world reveals itself around you through a discovery system and an optional fog-of-war layer.
 
-`terra-tui` is my hands-on way of understanding my university's Functional Programming module better. Instead of rewatching lectures and reading notes, I believe the best way to learn a language is to apply it.
+This project started as a way to **properly learn Haskell** during my university’s Functional Programming module.  
+Rather than building another todo list, the goal was to create something that:
 
-Essentially, I asked ChatGPT for some ideas for projects that fit the following critera
+1. **Uses Haskell’s strengths** (purity, laziness, determinism)
+2. Helps me truly understand FP concepts
+3. Is interesting enough to stay motivated
+4. Is portfolio-worthy and clearly demonstrates functional thinking
 
-1. Easy enough for a beginner in Haskell
-1. Utilize Haskell's strengths such that I understand the core concepts of FP rather than some boring todo list app
-1. Be portfolio/CV worthy
+`terra-tui` began as a learning experiment, but eventually grew into a clean, configurable tool for procedural world exploration in the terminal.
 
-This project was built to help me:
-
-1. Get comfortable reading and writing Haskell independently
-1. Understand core FP logic and purpose
-1. Have fun with Haskell instead of putting my head into a brick wall every time I have FP in my timetable
-
-______________________________________________________________________
+---
 
 ## Features
 
-- Infinite, deterministic world generation from a seed
-- Lazy, on demand terrain creation (no stored map)
-- Clean TUI interface built with [`brick`](https://hackage.haskell.org/package/brick)
-- Seed reproducibility
+- **Infinite, deterministic world**  
+  Every tile is a pure function of its coordinates and seed.
 
-______________________________________________________________________
+- **Fog of War (toggleable)**  
+  Explore the unknown or turn it off for full visibility.
 
-## CLI Options
+- **Dynamic discovery radius**  
+  Reveal 3×3, 5×5, or larger areas around the player based on CLI flags.
+
+- **Centered viewport**  
+  The player is always drawn in the center of the screen for easier navigation.
+
+- **True TUI rendering** using  
+  [`brick`](https://hackage.haskell.org/package/brick) and `vty`.
+
+- **Colored ASCII terrain**
+  - Water (`~`) — blue  
+  - Sand (`*`) — tan  
+  - Grass (`.`) — light green  
+  - Forest (`T`) — deep green  
+  - Mountain (`^`) — grey  
+  - Fog (` `) — blank  
+
+- **Configurable on startup via CLI**
+  No need to edit source code for different seeds or map sizes.
+
+- **Clean quitting**  
+  Press `q` to exit without closing your terminal.
+
+---
+
+## ⚙️ CLI Usage
 
 ```bash
 terra-tui [OPTIONS]
 ```
 
-| Option | Description | Default |
-| --------------- | -------------------------------------------------------- | ----------------- |
-| `--seed, -s` | World seed (integer) | Random on startup |
-| `--pos, -p` | Starting position `(x,y)` | `(0,0)` |
-| `--view, -v` | Viewport size (`9x9`, `7x7`, etc.) | `9x9` |
-| `--terrain, -t` | Terrain generator style (`simple`, `noise`, `clustered`) | `simple` |
-| `--legend, -l` | Print terrain legend and exit | — |
-| `--help` | Show usage info | — |
-| `--version` | Show version | — |
+---
 
-______________________________________________________________________
+## Available Options
+| Option               | Description                              | Default           |
+| -------------------- | ---------------------------------------- | ----------------- |
+| `--seed, -s INT`     | World seed (deterministic terrain)       | `10`              |
+| `--viewport-w INT`   | Viewport width (odd number recommended)  | `101`             |
+| `--viewport-h INT`   | Viewport height (odd number recommended) | `51`              |
+| `--discover, -d INT` | Discovery radius. `1 → 3×3`, `2 → 5×5`   | `1`               |
+| `--no-fog`           | Disable fog-of-war entirely              | Off (fog enabled) |
+| `--help`             | Show help text                           | —                 |
+
+
+## Examples
+Full visibility, large map:
+```bash
+terra-tui --no-fog --viewport-w 121 --viewport-h 61
+```
+
+Dense exploration mode (5x5 reveal):
+```bash
+terra-tui --discover 2
+```
+
+Set a custom seed:
+```bash
+terra-tui --seed 1337
+```
+
+---
 
 ## Installation
-
+### Build from source
 ```bash
 git clone https://github.com/KinanMaarrawi/terra-tui.git
 cd terra-tui
 stack build
-stack run
+stack install # installs the terra-tui binary to ~/.local/bin
 ```
+
+---
+
+## Why This Project Exists
+This project helped me 
+1. Get comfortable with writing and reading Haskell independently
+2. Understand FP concepts through real practical implementation
+3. Build something I'm actually proud of, not a react front end CRUD application thats just a calculator
+4. Learn vim (first project with vim)
+
+---
+
+## OBLIGATORY AI DISCLAIMER
+This project was semi vibe coded. I want to learn Haskell, not Brick or Vty. And I never write my own commit messages anyway. So I used AI for those parts, along with the troubleshooting here and there. But the pure Haskell code and logic was me, no AI.
