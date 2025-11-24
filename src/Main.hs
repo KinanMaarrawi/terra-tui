@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Types (AppState(..), Coord(..))
+import Types (AppState(..), Coord(..), Tile(..), moveUp, moveDown, moveLeft, moveRight)
 import Render (renderWorld)
 
 -- Brick is the library for building TUIs, it provides types for widgets, the main application loop and rendering
@@ -9,6 +9,11 @@ import Brick.Main (customMainWithDefaultVty, neverShowCursor)
 import Brick.Types (BrickEvent(..), Widget)
 import Brick.AttrMap (attrMap)
 import Brick.Util (on)
+import Brick.Widgets.Center (hCenter, vCenter)
+
+import qualified Data.Map.Strict as Map
+import World (hash, terrainAt)
+import Viewport (playerHelper)
 
 -- Vty is the backend renderer used by Brick, like the graphics engine of it all
 import qualified Graphics.Vty as V
@@ -29,7 +34,7 @@ data AppEvent = Tick
 -- It recieves the current AppState and must return a list of widgets
 drawUI :: AppState -> [Widget Name]
 drawUI st =
-  [ vBox (map str (renderWorld st)) ]
+  [ vCenter (hCenter (vBox (map str (renderWorld st)))) ]
 
 -- handleEvent defines how the app reacts to events (kb, m, custom events)
 -- In Brick 2.9 the handler does NOT return the new state.
@@ -49,7 +54,26 @@ handleEvent ev =
               _         -> pos
 
       put st { playerPos = newPos }
-  
+      
+      let coordsToDiscover = playerHelper newPos
+      let seed = worldSeed st
+      let oldMap = discovered st
+
+      let newMap = 
+              foldl
+                (\acc coord ->
+                    case Map.lookup coord acc of
+                      Just _ -> acc
+                      Nothing ->
+                        let noise = hash seed coord
+                            terrain = terrainAt noise
+                            tile = Tile coord terrain
+                        in Map.insert coord tile acc
+                )
+                oldMap
+                coordsToDiscover
+      modify (\s -> s { discovered = newMap })
+    
     _ -> pure ()
 
 -- The App structure defines how the entire behavior of the Brick applciation
@@ -68,8 +92,8 @@ main = do
   let initialState = AppState {
         worldSeed = 10,
         playerPos = Coord 0 0,
-        viewSize  = (100, 50),
-        flashOn   = False
+        viewSize  = (80, 40),
+        discovered = Map.empty
       }
 
   -- Use Brick's built-in Vty setup (compatible with Vty 6.4)

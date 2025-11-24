@@ -17,3 +17,9 @@ buildViewPort seed (Coord x y) w h =
   in
     -- Building the actual viewport using nested loops and the xs and ys lists we made earlier
     [ [ Tile (Coord x' y') (terrainAt (hash seed (Coord x' y')))  | x' <- xs ] | y' <- ys ]
+
+-- Helper function to help discover the adjacent tiles relative to the player's current position
+playerHelper :: Coord -> [Coord]
+playerHelper (Coord x y) = 
+      let offsets = [-1, 0, 1]
+      in [ Coord (x + dx) (y + dy) | dx <- offsets, dy <- offsets ]

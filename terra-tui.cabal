@@ -28,7 +28,8 @@ executable terra-tui
   build-depends:       base >= 4.7 && < 5,
                        brick,
                        vty,
-                       hsnoise
+                       hsnoise,
+                       containers
   ghc-options:         -Wall
                        -Wcompat
                        -Widentities

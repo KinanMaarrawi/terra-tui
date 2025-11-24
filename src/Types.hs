@@ -1,11 +1,13 @@
 module Types where
 
+import Data.Map.Strict (Map)
+ 
 -- Creating new data type Coord, takes 2 int coordinate values, derives Eq and Show meaning it can be compared and 'showed' (printed)
 data Coord = Coord {coord_x :: Int, coord_y :: Int}
-  deriving (Eq, Show)
+  deriving (Eq, Ord, Show)
 
 -- Creating new data type Terrain, defines the terrain in the world
-data Terrain = Water | Sand | Grass | Forest | Mountain
+data Terrain = Water | Sand | Grass | Forest | Mountain | Fog
   deriving (Eq, Show)
 
 -- Creating new data type Tile that combines Terrain with Coord, given Coord (x,y) Terrain is T
@@ -30,6 +32,7 @@ terrainChar t = case t of
   Grass     -> '.'
   Forest    -> 'T'
   Mountain  -> '^'
+  Fog       -> ' '
 
 -- Defining the AppState, which is a complete description of the program at one point in time. Like a snapshot of the game world
 -- This is the value that Brick will look at repeatedly to draw and modify in response to events
@@ -39,6 +42,6 @@ data AppState = AppState {
     worldSeed :: Int,
     playerPos :: Coord,
     viewSize :: (Int, Int),
-    flashOn :: Bool
+    discovered :: Map Coord Tile
   }
   deriving (Show, Eq)

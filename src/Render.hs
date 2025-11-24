@@ -3,6 +3,9 @@ module Render where
 import Types
 import Viewport
 
+import qualified Data.Map.Strict as Map
+import World (hash, terrainAt)
+
 -- Firstly we need to create a function such that when inputted a tile data type, it outputs the corresponding Char
 tileToChar :: Tile -> Char
 tileToChar tile = terrainChar (tileTerrain tile)
@@ -21,7 +24,7 @@ renderWorld AppState {
     worldSeed = seed,
     playerPos = coords,
     viewSize = port,
-    flashOn = flash
+    discovered = disc  
   } = 
     let
       (w, h) = port
@@ -38,10 +41,22 @@ renderWorld AppState {
       endY = py + centerY
 
       -- 3. Use buildViewPort to genreate the viewport
-      tileGrid = buildViewPort seed coords w h
+      -- Helper function for generating the viewport
+      getTileAt :: Coord -> Tile
+      getTileAt c =
+        case Map.lookup c disc of
+          Just t  -> t
+          Nothing -> Tile c Fog
+
+      tileGrid =
+        [ [ getTileAt (Coord x' y') | x' <- [startX .. endX] ]
+        | y' <- [startY .. endY]
+        ]
 
       -- 4. Convert [[Tile]] -> [[Char]]
       charGrid = map tilesToCharList tileGrid
 
     in 
       charGrid
+
+
