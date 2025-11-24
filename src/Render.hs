@@ -56,7 +56,26 @@ renderWorld AppState {
       -- 4. Convert [[Tile]] -> [[Char]]
       charGrid = map tilesToCharList tileGrid
 
-    in 
-      charGrid
+      playerX = px - startX
+      playerY = py - startY
 
+      charGridWithPlayer = 
+          replace2D playerY playerX '@' charGrid
+
+    in 
+      charGridWithPlayer
+
+replace2D :: Int -> Int -> a -> [[a]] -> [[a]]
+replace2D row col val grid =
+  [ if y == row
+      then replace1D col val line
+      else line
+  | (y, line) <- zip [0..] grid
+  ]
+
+replace1D :: Int -> a -> [a] -> [a]
+replace1D col val line =
+  [ if x == col then val else c
+  | (x, c) <- zip [0..] line
+  ]
 

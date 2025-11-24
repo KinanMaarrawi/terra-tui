@@ -21,14 +21,14 @@ data Tile = Tile {
 
 moveRight (Coord x y) = Coord (x + 1) y
 moveLeft (Coord x y) = Coord (x - 1) y
-moveUp (Coord x y) = Coord x (y + 1)
-moveDown (Coord x y) = Coord x (y - 1)
+moveUp (Coord x y) = Coord x (y - 1)
+moveDown (Coord x y) = Coord x (y + 1)
 
 -- Mapping symbols to each terrain
 terrainChar :: Terrain -> Char
 terrainChar t = case t of
   Water     -> '~' 
-  Sand      -> '@'
+  Sand      -> '*'
   Grass     -> '.'
   Forest    -> 'T'
   Mountain  -> '^'
