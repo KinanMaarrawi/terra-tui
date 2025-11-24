@@ -29,7 +29,8 @@ executable terra-tui
                        brick,
                        vty,
                        hsnoise,
-                       containers
+                       containers,
+                       optparse-applicative
   ghc-options:         -Wall
                        -Wcompat
                        -Widentities

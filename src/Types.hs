@@ -39,9 +39,11 @@ terrainChar t = case t of
 -- Brick basically, in Haskell function terms is
 -- handleEvent :: AppState -> Event -> AppState
 data AppState = AppState {
-    worldSeed :: Int,
-    playerPos :: Coord,
-    viewSize :: (Int, Int),
-    discovered :: Map Coord Tile
+    worldSeed   :: Int,
+    playerPos   :: Coord,
+    viewSize    :: (Int, Int),
+    discovered  :: Map Coord Tile,
+    appFog      :: Bool,
+    appDiscover :: Int
   }
   deriving (Show, Eq)

@@ -1,6 +1,7 @@
 module Main (main) where
 
-import Types (AppState(..), Coord(..), Tile(..), moveUp, moveDown, moveLeft, moveRight)
+import Types (AppState(..), Coord(..), Tile(..), Terrain(..),
+              moveUp, moveDown, moveLeft, moveRight)
 import Render (renderWorld)
 
 -- Brick is the library for building TUIs, it provides types for widgets, the main application loop and rendering
@@ -10,7 +11,7 @@ import Brick.Types (BrickEvent(..), Widget)
 import Brick.AttrMap (attrMap)
 import Brick.Util (on)
 import Brick.Widgets.Center (hCenter, vCenter)
-import Brick.Widgets.Core (withAttr, hBox, str)
+import Brick.Widgets.Core (withAttr, hBox)
 
 import qualified Data.Map.Strict as Map
 import World (hash, terrainAt)
@@ -18,6 +19,53 @@ import Viewport (playerHelper)
 
 -- Vty is the backend renderer used by Brick, like the graphics engine of it all
 import qualified Graphics.Vty as V
+
+import Options.Applicative
+import Viewport (playerHelperRadius)
+
+-- Config types for user options
+data Config = Config
+  { cfgViewportW :: Int
+  , cfgViewportH :: Int
+  , cfgDiscover  :: Int
+  , cfgFog       :: Bool
+  , cfgSeed      :: Int
+  }
+  deriving Show
+
+
+configParser :: Parser Config
+configParser = Config
+  <$> option auto
+        ( long "viewport-w"
+       <> short 'w'
+       <> metavar "INT"
+       <> help "Viewport width (odd number recommended)"
+       <> value 101
+       <> showDefault )
+  <*> option auto
+        ( long "viewport-h"
+       <> short 'h'
+       <> metavar "INT"
+       <> help "Viewport height (odd number recommended)"
+       <> value 51
+       <> showDefault )
+  <*> option auto
+        ( long "discover"
+       <> short 'd'
+       <> help "Discovery radius (3 => 3x3 area)"
+       <> value 1
+       <> showDefault)
+  <*> switch
+        ( long "no-fog"
+       <> help "Disable fog-of-war" )
+  <*> option auto
+        ( long "seed"
+       <> short 's'
+       <> metavar "INT"
+       <> help "Seed for procedural generation"
+       <> value 10
+       <> showDefault )
 
 -- Brick identifies widgets by 'types' not strings
 -- This is the type we will use to name widgets in our UI
@@ -41,12 +89,12 @@ drawUI st =
       ]
   ]
 
-statusBar :: AppState -> Widget Name
 statusBar st =
   withAttr (attrName "status")
-    (str $ "[TERRA-TUI]  (Q: Quit)  Pos: "
+    (Brick.str $ "[TERRA-TUI]  (Q: Quit)  Pos: "
          ++ show (playerPos st)
-         ++ "  Seed: " ++ show (worldSeed st))
+         ++ "  Seed: "
+         ++ show (worldSeed st))
 
 renderRow :: String -> Widget Name
 renderRow s = hBox (map renderChar s)
@@ -54,14 +102,14 @@ renderRow s = hBox (map renderChar s)
 renderChar :: Char -> Widget Name
 renderChar c =
   case c of
-    '@' -> withAttr (attrName "player")   (str [c])
-    '~' -> withAttr (attrName "water")    (str [c])
-    '*' -> withAttr (attrName "sand")     (str [c])
-    '.' -> withAttr (attrName "grass")    (str [c])
-    'T' -> withAttr (attrName "forest")   (str [c])
-    '^' -> withAttr (attrName "mountain") (str [c])
-    ' ' -> withAttr (attrName "fog")      (str [c])
-    _   -> str [c]
+    '@' -> withAttr (attrName "player")   (Brick.str [c])
+    '~' -> withAttr (attrName "water")    (Brick.str [c])
+    '*' -> withAttr (attrName "sand")     (Brick.str [c])
+    '.' -> withAttr (attrName "grass")    (Brick.str [c])
+    'T' -> withAttr (attrName "forest")   (Brick.str [c])
+    '^' -> withAttr (attrName "mountain") (Brick.str [c])
+    ' ' -> withAttr (attrName "fog")      (Brick.str [c])
+    _   -> Brick.str [c]
 
 -- handleEvent defines how the app reacts to events (kb, m, custom events)
 -- In Brick 2.9 the handler does NOT return the new state.
@@ -85,7 +133,8 @@ handleEvent ev =
 
           put st { playerPos = newPos }
 
-          let coordsToDiscover = playerHelper newPos
+          let r = appDiscover st
+          let coordsToDiscover = playerHelperRadius r newPos
               seed             = worldSeed st
               oldMap           = discovered st
 
@@ -134,28 +183,47 @@ appAttrMap = const (attrMap V.defAttr
 
 main :: IO AppState
 main = do
-  let startPos = Coord 0 0
-      seed     = 10
+  cfg <- execParser opts
+
+  let w     = cfgViewportW cfg
+      h     = cfgViewportH cfg
+      seed  = cfgSeed cfg
+      fogOn = not (cfgFog cfg)
+      startPos = Coord 0 0
+
+      discSize = cfgDiscover cfg   -- 1 → 3x3, 2 → 5x5
+
+      initialCoords =
+        [ Coord (coord_x startPos + dx) (coord_y startPos + dy)
+        | dx <- [-discSize .. discSize]
+        , dy <- [-discSize .. discSize]
+        ]
+
       initialDisc =
         foldl
           (\acc coord ->
               let noise   = hash seed coord
                   terrain = terrainAt noise
-                  tile    = Tile coord terrain
+                  tile    = if fogOn then Tile coord terrain else Tile coord Fog
               in Map.insert coord tile acc
           )
           Map.empty
-          (playerHelper startPos)
+          initialCoords
 
   let initialState = AppState {
-        worldSeed  = seed,
-        playerPos  = startPos,
-        viewSize   = (101, 51),
-        discovered = initialDisc
+        worldSeed   = seed,
+        playerPos   = startPos,
+        viewSize    = (w, h),
+        discovered  = initialDisc,
+        appFog      = fogOn,
+        appDiscover = discSize
   }
 
-  -- Use Brick's built-in Vty setup (compatible with Vty 6.4)
   (finalState, _) <- customMainWithDefaultVty Nothing app initialState
-
-  return finalState
+  pure finalState
+  where
+    opts = info (configParser <**> helper)
+      ( fullDesc
+     <> progDesc "terra-tui — procedural terrain explorer"
+     <> header   "terra-tui" )
 

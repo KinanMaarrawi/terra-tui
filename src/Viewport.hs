@@ -23,3 +23,11 @@ playerHelper :: Coord -> [Coord]
 playerHelper (Coord x y) = 
       let offsets = [-1, 0, 1]
       in [ Coord (x + dx) (y + dy) | dx <- offsets, dy <- offsets ]
+
+playerHelperRadius :: Int -> Coord -> [Coord]
+playerHelperRadius r (Coord x y) =
+  [ Coord (x + dx) (y + dy)
+  | dx <- [-r .. r]
+  , dy <- [-r .. r]
+  ]
+

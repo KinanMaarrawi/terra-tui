@@ -21,11 +21,12 @@ tilesToCharList tiles =
 -- 4. convert that to string, to finally output [String]
 renderWorld :: AppState -> [String]
 renderWorld AppState {
-    worldSeed = seed,
-    playerPos = coords,
-    viewSize = port,
-    discovered = disc  
-  } = 
+    worldSeed  = seed,
+    playerPos  = coords,
+    viewSize   = port,
+    discovered = disc,
+    appFog     = fogFlag
+  } =
     let
       (w, h) = port
       (Coord px py) = coords
@@ -46,7 +47,13 @@ renderWorld AppState {
       getTileAt c =
         case Map.lookup c disc of
           Just t  -> t
-          Nothing -> Tile c Fog
+          Nothing ->
+            if fogFlag
+              then Tile c Fog
+              else
+                let noise   = hash seed c
+                    terrain = terrainAt noise
+                in Tile c terrain
 
       tileGrid =
         [ [ getTileAt (Coord x' y') | x' <- [startX .. endX] ]
