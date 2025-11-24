@@ -103,6 +103,12 @@ stack build
 stack install # installs the terra-tui binary to ~/.local/bin
 ```
 
+### AUR
+Alternatively, you can use `yay` to install from the AUR, simply enter
+```bash
+yay -S terra-tui
+```
+
 ---
 
 ## Why This Project Exists
