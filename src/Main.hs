@@ -35,7 +35,18 @@ data AppEvent = Tick
 -- It recieves the current AppState and must return a list of widgets
 drawUI :: AppState -> [Widget Name]
 drawUI st =
-  [ vCenter (hCenter (vBox (map renderRow (renderWorld st)))) ]
+  [ vBox
+      [ statusBar st
+      , vCenter (hCenter (vBox (map renderRow (renderWorld st))))
+      ]
+  ]
+
+statusBar :: AppState -> Widget Name
+statusBar st =
+  withAttr (attrName "status")
+    (str $ "[TERRA-TUI]  (Q: Quit)  Pos: "
+         ++ show (playerPos st)
+         ++ "  Seed: " ++ show (worldSeed st))
 
 renderRow :: String -> Widget Name
 renderRow s = hBox (map renderChar s)
@@ -58,38 +69,42 @@ renderChar c =
 handleEvent :: BrickEvent Name AppEvent -> EventM Name AppState ()
 handleEvent ev =
   case ev of
-    VtyEvent (V.EvKey key _) -> do 
+    VtyEvent (V.EvKey key _) -> do
       st <- get
-      let pos = playerPos st 
-      let newPos = 
-            case key of
-              V.KUp     -> moveUp pos
-              V.KDown   -> moveDown pos
-              V.KLeft   -> moveLeft pos
-              V.KRight  -> moveRight pos
-              _         -> pos
+      let pos = playerPos st
+      case key of
+        V.KChar 'q' -> halt
+        _ -> do
+          let newPos =
+                case key of
+                  V.KUp     -> moveUp pos
+                  V.KDown   -> moveDown pos
+                  V.KLeft   -> moveLeft pos
+                  V.KRight  -> moveRight pos
+                  _         -> pos
 
-      put st { playerPos = newPos }
-      
-      let coordsToDiscover = playerHelper newPos
-      let seed = worldSeed st
-      let oldMap = discovered st
+          put st { playerPos = newPos }
 
-      let newMap = 
-              foldl
-                (\acc coord ->
-                    case Map.lookup coord acc of
-                      Just _ -> acc
-                      Nothing ->
-                        let noise = hash seed coord
-                            terrain = terrainAt noise
-                            tile = Tile coord terrain
-                        in Map.insert coord tile acc
-                )
-                oldMap
-                coordsToDiscover
-      modify (\s -> s { discovered = newMap })
-    
+          let coordsToDiscover = playerHelper newPos
+              seed             = worldSeed st
+              oldMap           = discovered st
+
+          let newMap =
+                foldl
+                  (\acc coord ->
+                      case Map.lookup coord acc of
+                        Just _ -> acc
+                        Nothing ->
+                          let noise   = hash seed coord
+                              terrain = terrainAt noise
+                              tile    = Tile coord terrain
+                          in Map.insert coord tile acc
+                  )
+                  oldMap
+                  coordsToDiscover
+
+          modify (\s -> s { discovered = newMap })
+
     _ -> pure ()
 
 -- The App structure defines how the entire behavior of the Brick applciation
@@ -111,6 +126,7 @@ appAttrMap = const (attrMap V.defAttr
 
   -- fog
   , (attrName "fog",      V.black `on` V.black)
+  , (attrName "status", V.brightBlack `on` V.black)
   ]),
     
     appChooseCursor = neverShowCursor
