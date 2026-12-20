@@ -1,124 +1,86 @@
 # terra-tui
 
-*A procedural terrain explorer and TUI sandbox, built in Haskell.*
+An infinite, procedurally generated world you explore from your terminal, written in Haskell.
 
----
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Haskell](https://img.shields.io/badge/language-Haskell-5e5086)
+[![AUR](https://img.shields.io/aur/version/terra-tui)](https://aur.archlinux.org/packages/terra-tui)
 
-## About the Project
+<!-- TODO(Kinan): record a short GIF of walking around with fog on, then with --no-fog (e.g. with asciinema + agg, or vhs), save it as docs/demo.gif and uncomment the line below. -->
+<!-- ![Walking through the world with fog of war](docs/demo.gif) -->
 
-`terra-tui` is a fully interactive terminal application that lets you explore an infinite, procedurally generated ASCII world.  
-The map is not stored in memory — every tile is generated deterministically from a seed, meaning the world is the same every time you revisit it with the same seed.
-
-You play as a simple `@` icon centered in your viewport.  
-As you move with the arrow keys, the world reveals itself around you through a discovery system and an optional fog-of-war layer.
-
-This project started as a way to **properly learn Haskell** during my university’s Functional Programming module.  
-Rather than building another todo list, the goal was to create something that:
-
-1. **Uses Haskell’s strengths** (purity, laziness, determinism)
-2. Helps me truly understand FP concepts
-3. Is interesting enough to stay motivated
-4. Is portfolio-worthy and clearly demonstrates functional thinking
-
-`terra-tui` began as a learning experiment, but eventually grew into a clean, configurable tool for procedural world exploration in the terminal.
-
----
+You are the `@` in the centre of the screen. Move with the arrow keys, and the world reveals itself around you. The map is never stored: every tile is computed from its coordinates and the seed, so the same seed always gives the same world.
 
 ## Features
 
-- **Infinite, deterministic world**  
-  Every tile is a pure function of its coordinates and seed.
+- **Infinite, deterministic world.** Every tile is a pure function of its coordinates and the seed.
+- **Fog of war**, on by default. Turn it off with `--no-fog`.
+- **Adjustable discovery radius:** reveal 3×3, 5×5 or larger areas as you move.
+- **Centred viewport** with configurable width and height.
+- **Coloured terrain:** water `~`, sand `*`, grass `.`, forest `T`, mountain `^`.
+- **Configured from the command line**, so different seeds and sizes need no code changes.
 
-- **Fog of War (toggleable)**  
-  Explore the unknown or turn it off for full visibility.
+## Install
 
-- **Dynamic discovery radius**  
-  Reveal 3×3, 5×5, or larger areas around the player based on CLI flags.
+From the AUR (Arch Linux):
 
-- **Centered viewport**  
-  The player is always drawn in the center of the screen for easier navigation.
+```bash
+yay -S terra-tui
+```
 
-- **True TUI rendering** using  
-  [`brick`](https://hackage.haskell.org/package/brick) and `vty`.
+From source, with [Stack](https://docs.haskellstack.org/):
 
-- **Colored ASCII terrain**
-  - Water (`~`) — blue  
-  - Sand (`*`) — tan  
-  - Grass (`.`) — light green  
-  - Forest (`T`) — deep green  
-  - Mountain (`^`) — grey  
-  - Fog (` `) — blank  
+```bash
+git clone https://github.com/KinanMaarrawi/terra-tui.git
+cd terra-tui
+stack build
+stack install   # puts the terra-tui binary in ~/.local/bin
+```
 
-- **Configurable on startup via CLI**
-  No need to edit source code for different seeds or map sizes.
-
-- **Clean quitting**  
-  Press `q` to exit without closing your terminal.
-
----
-
-## ⚙️ CLI Usage
+## Usage
 
 ```bash
 terra-tui [OPTIONS]
 ```
 
----
+| Option | Description | Default |
+| --- | --- | --- |
+| `--seed, -s INT` | World seed | `10` |
+| `--viewport-w INT` | Viewport width (odd numbers keep the player centred) | `101` |
+| `--viewport-h INT` | Viewport height (odd numbers keep the player centred) | `51` |
+| `--discover, -d INT` | Discovery radius: `1` reveals 3×3, `2` reveals 5×5 | `1` |
+| `--no-fog` | Disable fog of war | fog on |
+| `--help` | Show help | |
 
-## Available Options
-| Option               | Description                              | Default           |
-| -------------------- | ---------------------------------------- | ----------------- |
-| `--seed, -s INT`     | World seed (deterministic terrain)       | `10`              |
-| `--viewport-w INT`   | Viewport width (odd number recommended)  | `101`             |
-| `--viewport-h INT`   | Viewport height (odd number recommended) | `51`              |
-| `--discover, -d INT` | Discovery radius. `1 → 3×3`, `2 → 5×5`   | `1`               |
-| `--no-fog`           | Disable fog-of-war entirely              | Off (fog enabled) |
-| `--help`             | Show help text                           | —                 |
+Arrow keys move, `q` quits.
 
-
-## Examples
-Full visibility, large map:
 ```bash
-terra-tui --no-fog --viewport-w 121 --viewport-h 61
+terra-tui --seed 1337                               # a different world
+terra-tui --discover 2                              # reveal 5×5 around you
+terra-tui --no-fog --viewport-w 121 --viewport-h 61 # see everything, bigger map
 ```
 
-Dense exploration mode (5x5 reveal):
-```bash
-terra-tui --discover 2
-```
+## How it works
 
-Set a custom seed:
-```bash
-terra-tui --seed 1337
-```
+- **The world is a function, not a data structure.** `World.hs` samples coherent noise (from `hsnoise`) at the tile's coordinates, scaled by 0.1 so neighbouring tiles vary smoothly, and maps the value into five terrain bands. Nothing about the world is generated ahead of time or saved.
+- **Only what you have seen is stored.** Discovered tiles live in a `Data.Map` keyed by coordinate. Each move adds the tiles inside the discovery radius. With fog on, the renderer draws only those; with fog off, it draws everything in view.
+- **The viewport is rebuilt around the player every frame** (`Viewport.hs`), so the player always stays centred and the world scrolls under them.
+- **Pure core, thin shell.** Terrain, viewport and discovery logic are pure functions. The `brick`/`vty` event loop in `Main.hs` only handles input and drawing.
 
----
+One decision I changed along the way: I first used a hand-made "noise" function built from `sin` and `cos`. It worked, but the terrain visibly repeated in waves, so I switched to a proper coherent-noise library.
 
-## Installation
-### Build from source
-```bash
-git clone https://github.com/KinanMaarrawi/terra-tui.git
-cd terra-tui
-stack build
-stack install # installs the terra-tui binary to ~/.local/bin
-```
+## Tech stack
 
-### AUR
-Alternatively, you can use `yay` to install from the AUR, simply enter
-```bash
-yay -S terra-tui
-```
+Haskell (GHC via Stack), [`brick`](https://hackage.haskell.org/package/brick) and `vty` for the terminal UI, `hsnoise` for noise, `optparse-applicative` for the command line, `containers` for the discovered-tile map.
 
----
+## Status
 
-## Why This Project Exists
-This project helped me 
-1. Get comfortable with writing and reading Haskell independently
-2. Understand FP concepts through real practical implementation
-3. Build something I'm actually proud of, not a react front end CRUD application thats just a calculator
-4. Learn vim (first project with vim)
+Complete for what it set out to do, and published on the AUR as version 1.0.0. I built it to learn Haskell properly during my university's Functional Programming module.
 
----
+## AI use
 
-## OBLIGATORY AI DISCLAIMER
-This project was semi vibe coded. I want to learn Haskell, not Brick or Vty. And I never write my own commit messages anyway. So I used AI for those parts, along with the troubleshooting here and there. But the pure Haskell code and logic was me, no AI.
+I wrote the pure Haskell logic (world generation, viewport, discovery) myself. I used AI help for the `brick`/`vty` UI code, for troubleshooting, and for commit messages.
+
+## Licence
+
+[MIT](LICENSE)
